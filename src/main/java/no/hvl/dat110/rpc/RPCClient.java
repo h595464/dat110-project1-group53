@@ -1,70 +1,55 @@
 package no.hvl.dat110.rpc;
 
-import no.hvl.dat110.TODO;
 import no.hvl.dat110.messaging.*;
 
 public class RPCClient {
 
-	// underlying messaging client used for RPC communication
-	private MessagingClient msgclient;
-
-	// underlying messaging connection used for RPC communication
 	private MessageConnection connection;
-	
+	private String server;
+	private int port;
+
 	public RPCClient(String server, int port) {
-	
-		msgclient = new MessagingClient(server,port);
+		this.server = server;
+		this.port = port;
 	}
-	
+
+	// Connect to the RPC server
 	public void connect() {
-		
-		// TODO - START
-		// connect using the RPC client
-		
-		if (true)
-			throw new UnsupportedOperationException(TODO.method());
-		
-		// TODO - END
+		MessagingClient client = new MessagingClient(server, port);
+		connection = client.connect();
 	}
-	
+
+	// Disconnect from the RPC server
 	public void disconnect() {
-		
-		// TODO - START
-		// disconnect by closing the underlying messaging connection
-		
-		if (true)
-			throw new UnsupportedOperationException(TODO.method());
-		
-		// TODO - END
+		if (connection != null) {
+			connection.close();
+			connection = null;
+		}
 	}
 
-	/*
-	 Make a remote call om the method on the RPC server by sending an RPC request message and receive an RPC reply message
-
-	 rpcid is the identifier on the server side of the method to be called
-	 param is the marshalled parameter of the method to be called
-	 */
-
+	// Perform an RPC call
 	public byte[] call(byte rpcid, byte[] param) {
-		
 		byte[] returnval = null;
-		
-		// TODO - START
 
-		/*
+		try {
+			// Encapsulate the RPC ID and parameters
+			byte[] request = RPCUtils.encapsulate(rpcid, param);
 
-		The rpcid and param must be encapsulated according to the RPC message format
+			// Send the request message
+			connection.send(new Message(request));
 
-		The return value from the RPC call must be decapsulated according to the RPC message format
+			// Receive the response message
+			Message response = connection.receive();
 
-		*/
-				
-		if (true)
-			throw new UnsupportedOperationException(TODO.method());
-		
-		// TODO - END
+			if (response != null) {
+				// Decapsulate the response to get the return value
+				returnval = RPCUtils.decapsulate(response.getData());
+			}
+
+		} catch (Exception e) {
+			System.err.println("RPC call error: " + e.getMessage());
+		}
+
 		return returnval;
-		
 	}
-
 }

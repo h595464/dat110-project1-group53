@@ -3,6 +3,7 @@ package no.hvl.dat110.messaging;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.net.Socket;
 
@@ -50,23 +51,23 @@ public class MessageConnection {
 
 	public Message receive() throws IOException {
 
-		int length = inStream.readInt();
+		byte[] segment = new byte[MessageUtils.SEGMENTSIZE];
+		int totalRead = 0;
 
-		// TODO - START
-		// read a segment from the input stream and decapsulate data into a Message
-		if(length > 127) {
-			throw new IOException("Message to large!");
+		while (totalRead < MessageUtils.SEGMENTSIZE) {
 
+			int read = inStream.read(segment, totalRead,
+					MessageUtils.SEGMENTSIZE - totalRead);
+
+			if (read == -1)
+				throw new EOFException("Connection closed");
+
+			totalRead += read;
 		}
 
-		byte[] data = new byte[length];
-		inStream.readFully(data);
-
-		return new Message(data);
-
-		// TODO - END
-
+		return MessageUtils.decapsulate(segment);
 	}
+
 
 	// close the connection by closing streams and the underlying socket
 	public void close() {

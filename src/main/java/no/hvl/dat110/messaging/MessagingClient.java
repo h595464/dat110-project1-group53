@@ -33,8 +33,10 @@ public class MessagingClient {
 
 		} catch (IOException e) {
 			e.printStackTrace();
-		}
+		} catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
-		return connection;
+        return connection;
 	}
 }

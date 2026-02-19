@@ -8,7 +8,7 @@ public class Controller  {
 
 	private static int N = 5;
 
-	public static void main (String[] args) {
+	public static void main (String[] args) throws InterruptedException {
 
 		DisplayStub display;
 		SensorStub sensor;
@@ -43,9 +43,9 @@ public class Controller  {
 		for (int i = 0; i < N; i++) {
 			int value = sensor.read();
 			display.write(String.valueOf(value));
-		}
 
-		// TODO - END
+			Thread.sleep(1000);
+		}
 
 		stopdisplay.stop();
 		stopsensor.stop();

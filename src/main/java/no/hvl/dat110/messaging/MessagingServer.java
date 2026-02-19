@@ -35,9 +35,11 @@ public class MessagingServer {
 		} catch (IOException ex) {
 			System.out.println("Messaging server accept: " + ex.getMessage());
 			ex.printStackTrace();
-		}
+		} catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
-		return connection;
+        return connection;
 
 	}
 

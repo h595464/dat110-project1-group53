@@ -1,6 +1,8 @@
 package no.hvl.dat110.rpc;
 
-import no.hvl.dat110.messaging.*;
+import no.hvl.dat110.messaging.Message;
+import no.hvl.dat110.messaging.MessagingClient;
+import no.hvl.dat110.messaging.MessageConnection;
 
 public class RPCClient {
 
@@ -13,36 +15,35 @@ public class RPCClient {
 		this.port = port;
 	}
 
-	// Connect to the RPC server
 	public void connect() {
 		MessagingClient client = new MessagingClient(server, port);
 		connection = client.connect();
+		System.out.println("RPC Client connected to " + server + ":" + port);
 	}
 
-	// Disconnect from the RPC server
 	public void disconnect() {
 		if (connection != null) {
 			connection.close();
-			connection = null;
+			System.out.println("RPC Client disconnected");
 		}
 	}
 
-	// Perform an RPC call
 	public byte[] call(byte rpcid, byte[] param) {
+
 		byte[] returnval = null;
 
 		try {
 			// Encapsulate the RPC ID and parameters
 			byte[] request = RPCUtils.encapsulate(rpcid, param);
 
-			// Send the request message
+			// Send request
 			connection.send(new Message(request));
 
-			// Receive the response message
+			// Receive response
 			Message response = connection.receive();
 
 			if (response != null) {
-				// Decapsulate the response to get the return value
+				// Decapsulate to get return value
 				returnval = RPCUtils.decapsulate(response.getData());
 			}
 
